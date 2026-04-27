@@ -1,5 +1,5 @@
-<?php 
-require 'logout.php'; 
+<?php
+require 'auth.php';
 ?>
 <a href="logout.php">Déconnexion</a>
 <!DOCTYPE html>
@@ -150,19 +150,16 @@ $stm = $conn->prepare("SELECT * FROM etudiants ORDER BY id_etudiant DESC");
 $stm->execute();
 $stm->setFetchMode(PDO::FETCH_ASSOC);
 
-$i = 1;
-
 while ($ligne = $stm->fetch()) {
 
   echo '<tr>
-          <td>' . $i++ . '</td>
           <td>' . htmlspecialchars($ligne["cin_etudiant"]) . '</td>
           <td>' . htmlspecialchars($ligne["nom_etudiant"]) . '</td>
           <td>' . htmlspecialchars($ligne["prenom_etudiant"]) . '</td>
           <td><span class="badge text-bg-primary">' . htmlspecialchars($ligne["filiere"]) . '</span></td>
           <td class="text-end">
             <a class="btn btn-sm btn-outline-primary" href="afficher.php?id=' . (int)$ligne["id_etudiant"] . '" >Afficher</a>
-            <a class="btn btn-sm btn-outline-secondary" href="modifier.php?id=' . (int)$ligne["id_etudiant"] . '" >Modifer</a>
+            <a class="btn btn-sm btn-outline-secondary" href="modifier.php?id=' . (int)$ligne["id_etudiant"] . '" >Modifier</a>
             <a class="btn btn-sm btn-outline-danger" href="delete.php?id=' . (int)$ligne["id_etudiant"] . '" onclick="return confirm(\'Supprimer cet étudiant ?\');">Supprimer</a>
           </td>
         </tr>';

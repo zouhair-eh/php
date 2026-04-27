@@ -1,3 +1,37 @@
+<?php
+require_once "auth.php";
+require_once "conn.php";
+
+if (!isset($_GET["id"])) {
+    header("Location: acceuill.php");
+    exit;
+}
+
+$id = (int)$_GET["id"];
+$stm = $conn->prepare("SELECT * FROM etudiants WHERE id_etudiant = :id");
+$stm->execute([":id" => $id]);
+$LigneEtu = $stm->fetch(PDO::FETCH_ASSOC);
+
+if (!$LigneEtu) {
+    header("Location: acceuill.php");
+    exit;
+}
+
+$dev = "";
+$des = "";
+$res = "";
+$manag = "";
+
+if ($LigneEtu['filiere'] == "Développement Digital") {
+    $dev = "selected";
+} elseif ($LigneEtu['filiere'] == "Digital Design") {
+    $des = "selected";
+} elseif ($LigneEtu['filiere'] == "Réseaux & Sécurité") {
+    $res = "selected";
+} elseif ($LigneEtu['filiere'] == "Management Hôtelier") {
+    $manag = "selected";
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -43,30 +77,18 @@
                         <p class="text-muted mb-4">
                             Mettre à jour les informations de l’étudiant
                         </p>
-
-                        <?php 
-                            require_once("conn.php");
-
-                            if(isset($_GET["id"])){
-                                $id = $_GET["id"];
-                                $stm = $conn->prepare("SELECT * FROM etudiants WHERE id_etudiant = :id ");
-
-                                $stm->execute([":id"=>$id]);
-                                $LigneEtu = $stm->fetch(PDO::FETCH_ASSOC);
-                            }
-                        ?>
                        
                         <!-- action vers PHP -->
                         <form action="" method="POST" class="needs-validation" novalidate>
 
                             <!-- ID caché -->
-                            <input type="hidden" name="id_etudiant" value="">
+                            <input type="hidden" name="id_etudiant" value="<?php echo (int)$LigneEtu['id_etudiant']; ?>">
 
                             <!-- CIN -->
                             <div class="mb-3">
                                 <label for="cin_etudiant" class="form-label">CIN</label>
                                 <input type="text" class="form-control" id="cin_etudiant" name="cin_etudiant"
-                                    value="<?= ($LigneEtu['cin_etudiant']) ?>" required>
+                                    value="<?php echo htmlspecialchars($LigneEtu['cin_etudiant']); ?>" required readonly>
                                 <div class="invalid-feedback">Veuillez saisir le CIN.</div>
                             </div>
 
@@ -74,7 +96,7 @@
                             <div class="mb-3">
                                 <label for="nom_etudiant" class="form-label">Nom</label>
                                 <input type="text" class="form-control" id="nom_etudiant" name="nom_etudiant"
-                                    value="<?= ($LigneEtu['nom_etudiant']) ?>"  required>
+                                    value="<?php echo htmlspecialchars($LigneEtu['nom_etudiant']); ?>" required readonly>
                                 <div class="invalid-feedback">Veuillez saisir le nom.</div>
                             </div>
 
@@ -82,7 +104,7 @@
                             <div class="mb-3">
                                 <label for="prenom_etudiant" class="form-label">Prénom</label>
                                 <input type="text" class="form-control" id="prenom_etudiant" name="prenom_etudiant"
-                                    value="<?= ($LigneEtu['prenom_etudiant']) ?>" required>
+                                    value="<?php echo htmlspecialchars($LigneEtu['prenom_etudiant']); ?>" required readonly>
                                 <div class="invalid-feedback">Veuillez saisir le prénom.</div>
                             </div>
 
@@ -92,11 +114,11 @@
                             
                                
                                 <label for="filiere" class="form-label">Filière</label>
-                                <select class="form-select" id="filiere" name="filiere" required>
-                                    <option   value="Développement Digital" selected disabled>Développement Digital</option>
-                                    <option <?php echo $des; ?> value="Digital Design" selected disabled>Digital Design</option>
-                                    <option <?php echo $res; ?> value="Réseaux & Sécurité" selected disabled>Réseaux & Sécurité</option>
-                                    <option <?php echo $manag; ?> value="Management Hôtelier" selected disabled>Management Hôtelier</option>
+                                <select class="form-select" id="filiere" name="filiere" required disabled>
+                                    <option value="Développement Digital" <?php echo $dev; ?>>Développement Digital</option>
+                                    <option value="Digital Design" <?php echo $des; ?>>Digital Design</option>
+                                    <option value="Réseaux & Sécurité" <?php echo $res; ?>>Réseaux & Sécurité</option>
+                                    <option value="Management Hôtelier" <?php echo $manag; ?>>Management Hôtelier</option>
                                 </select>
                                 <div class="invalid-feedback">Veuillez choisir une filière.</div>
                             </div>

@@ -1,15 +1,12 @@
 <?php
-
+require_once "auth.php";
 require_once "conn.php";
 
-
 if (isset($_GET["id"])) {
-  $id=$_GET["id"];
-  $stm = $conn->prepare("delete from etudiants where id_etudiant=:id") ;
-    if($stm->execute([":id"=>$id])==true){
-        header("location:acceuill.php");
-    }
-    
-
-               
+  $id = (int)$_GET["id"];
+  $stm = $conn->prepare("DELETE FROM etudiants WHERE id_etudiant = :id");
+  $stm->execute([":id" => $id]);
 }
+
+header("Location: acceuill.php");
+exit;
